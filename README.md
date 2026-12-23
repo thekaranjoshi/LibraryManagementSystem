@@ -1,7 +1,24 @@
 # Library Management System
 
+[![tests](https://github.com/thekaranjoshi/LibraryManagementSystem/actions/workflows/tests.yml/badge.svg)](https://github.com/thekaranjoshi/LibraryManagementSystem/actions/workflows/tests.yml)
+
 A Blazor Server app for a librarian to manage books, members, memberships, loans,
 fines and reservations. Built with .NET 8, EF Core 8 (code-first) and PostgreSQL.
+
+- Loan issue and return run in explicit database transactions, with row locking on the book
+- Late fines, borrowing limits and a first-come, first-served reservation queue
+- Soft delete on every business table
+- 48 xUnit tests on the business rules
+
+## Screenshots
+
+| Dashboard | Loans |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Loans](docs/screenshots/loans.png) |
+
+| Books | Sign in |
+|---|---|
+| ![Books](docs/screenshots/books.png) | ![Sign in](docs/screenshots/login.png) |
 
 ## Tech stack
 
