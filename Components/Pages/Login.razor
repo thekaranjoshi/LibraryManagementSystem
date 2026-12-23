@@ -1,6 +1,7 @@
-﻿@page "/login"
+@page "/login"
 @layout Layout.BlankLayout
 @inject NavigationManager Nav
+@inject IConfiguration Configuration
 
 <PageTitle>Sign in - Library Management</PageTitle>
 
@@ -55,6 +56,10 @@
 
         <div class="auth-hint">
             Demo credentials: <code>librarian</code> / <code>library@123</code>
+            @if (Configuration.GetValue<bool>("Demo:ResetOnStart"))
+            {
+                <div class="mt-2">Public demo: data resets when the server restarts. Please do not enter real details.</div>
+            }
         </div>
     </div>
 </div>

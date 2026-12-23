@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: library-management-demo
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /login
+    envVars:
+      - key: ConnectionStrings__DefaultConnection
+        sync: false
+      - key: Demo__ResetOnStart
+        value: "true"
+      - key: Hosting__BehindProxy
+        value: "true"

@@ -4,10 +4,18 @@ using LibraryManagementSystem.Services;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
 using System.Security.Claims;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Hosts such as Render tell the app which port to listen on.
+var port = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrEmpty(port))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+}
 
 // --- Authentication / authorization ---
 builder.Services
@@ -52,6 +60,7 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
     ?? throw new InvalidOperationException(
         "Connection string 'DefaultConnection' was not found. " +
         "Set it in user-secrets for local development.");
+connectionString = HostingSetup.ToNpgsql(connectionString);
 
 // Services use a factory so each operation gets a fresh context (safe in Blazor
 // circuits). The scoped registration is kept for EF tooling/migrations.
@@ -61,6 +70,20 @@ builder.Services.AddDbContext<LibraryDbContext>(options =>
     options.UseNpgsql(connectionString));
 
 var app = builder.Build();
+
+await app.PrepareDatabaseAsync();
+
+// Behind a hosting proxy that terminates HTTPS, trust its forwarded headers.
+if (app.Configuration.GetValue<bool>("Hosting:BehindProxy"))
+{
+    var forwarded = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto
+    };
+    forwarded.KnownNetworks.Clear();
+    forwarded.KnownProxies.Clear();
+    app.UseForwardedHeaders(forwarded);
+}
 
 // --- HTTP request pipeline ---
 if (!app.Environment.IsDevelopment())

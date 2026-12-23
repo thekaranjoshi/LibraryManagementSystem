@@ -14,3 +14,9 @@ jobs:
         with:
           dotnet-version: 8.0.x
       - run: dotnet test LibraryManagementSystem.Tests/LibraryManagementSystem.Tests.csproj
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build .

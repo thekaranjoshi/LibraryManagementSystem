@@ -86,6 +86,19 @@ is no user table and no ASP.NET Core Identity.
 Fine amounts, limits and the reservation hold window are seeded automatically and
 can be changed from **Settings** in the sidebar; no pgAdmin edits are needed.
 
+## Hosting the demo
+
+The repository includes a `Dockerfile` and a `render.yaml` for a free demo on
+[Render](https://render.com), with a free [Neon](https://neon.com) PostgreSQL database.
+
+1. Create a Neon project and copy its **direct** connection string (not the pooled one).
+2. In Render choose **New > Blueprint**, pick this repository and paste that string as
+   `ConnectionStrings__DefaultConnection`.
+
+`Demo__ResetOnStart=true` (set in `render.yaml`) **deletes everything in the database** on
+each start and loads sample data again, so only point it at a database made for the demo.
+Free Render services sleep when idle, so the first visit can take about a minute.
+
 ## Features
 
 | Area | Pages | Notes |
