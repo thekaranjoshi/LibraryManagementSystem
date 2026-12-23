@@ -28,6 +28,19 @@ namespace LibraryManagementSystem.Tests
                 LoanDatePolicy.IsWithinLoanPeriod(IssueDate, dueDate, 21));
         }
 
+        [Theory]
+        [InlineData(-1, false)]
+        [InlineData(0, true)]
+        [InlineData(10, true)]
+        [InlineData(11, false)]
+        public void Return_date_must_be_between_issue_date_and_today(int extraDays, bool expectedValid)
+        {
+            var today = IssueDate.AddDays(10);
+
+            Assert.Equal(expectedValid,
+                LoanDatePolicy.IsValidReturnDate(IssueDate, IssueDate.AddDays(extraDays), today));
+        }
+
         [Fact]
         public void Due_date_before_issue_date_is_invalid()
         {

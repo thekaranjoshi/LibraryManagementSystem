@@ -1,12 +1,20 @@
 using LibraryManagementSystem.Components;
 using LibraryManagementSystem.Data;
 using LibraryManagementSystem.Services;
+using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Components.Authorization;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.EntityFrameworkCore;
+using System.Globalization;
 using System.Security.Claims;
+
+// Fines and fees are in rupees, whatever the server's own language settings are.
+var culture = (CultureInfo)CultureInfo.InvariantCulture.Clone();
+culture.NumberFormat.CurrencySymbol = "₹";
+CultureInfo.DefaultThreadCurrentCulture = culture;
+CultureInfo.DefaultThreadCurrentUICulture = culture;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -69,6 +77,11 @@ builder.Services.AddDbContextFactory<LibraryDbContext>(options =>
 builder.Services.AddDbContext<LibraryDbContext>(options =>
     options.UseNpgsql(connectionString));
 
+if (builder.Configuration.GetValue<bool>("Demo:ResetOnStart"))
+{
+    builder.Services.AddHostedService<DailyDemoReset>();
+}
+
 var app = builder.Build();
 
 await app.PrepareDatabaseAsync();
@@ -120,8 +133,12 @@ app.MapRazorComponents<App>()
 // to the browser's response (unlike an HttpClient call from inside a circuit).
 app.MapPost("/account/login", async (
     HttpContext context,
-    ILibrarianCredentialStore credentials) =>
+    ILibrarianCredentialStore credentials,
+    IAntiforgery antiforgery) =>
 {
+    if (!await antiforgery.IsRequestValidAsync(context))
+        return Results.Redirect("/login?expired=1");
+
     var form = await context.Request.ReadFormAsync();
     var username = form["username"].ToString().Trim(); // trim only username
     var password = form["password"].ToString();        // password exact match
@@ -153,11 +170,17 @@ app.MapPost("/account/login", async (
     return Results.Redirect(IsLocalUrl(returnUrl) ? returnUrl : "/");
 });
 
-app.MapPost("/account/logout", async (HttpContext context) =>
+app.MapPost("/account/logout", async (HttpContext context, IAntiforgery antiforgery) =>
 {
+    if (!await antiforgery.IsRequestValidAsync(context))
+        return Results.Redirect("/");
+
     await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
     return Results.Redirect("/login");
 });
+
+// Cheap liveness check for hosts and uptime monitors; does not touch the database.
+app.MapMethods("/healthz", new[] { "GET", "HEAD" }, () => Results.Text("ok"));
 
 // --- Demo JSON endpoint ---
 app.MapGet("/api/categories", async (ICategoryService categories) =>

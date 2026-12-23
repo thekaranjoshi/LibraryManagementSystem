@@ -4,7 +4,7 @@ services:
     runtime: docker
     plan: free
     region: singapore
-    healthCheckPath: /login
+    healthCheckPath: /healthz
     envVars:
       - key: ConnectionStrings__DefaultConnection
         sync: false
@@ -12,3 +12,6 @@ services:
         value: "true"
       - key: Hosting__BehindProxy
         value: "true"
+      # Loan and due dates follow the library's local day.
+      - key: TZ
+        value: Asia/Kolkata

@@ -313,19 +313,42 @@ a { text-decoration: none; }
 
 #blazor-error-ui .dismiss { cursor: pointer; position: absolute; right: 1rem; }
 
-/* ---------- Small screens: icon-only sidebar ---------- */
+.nav-toggle { display: none; }
+
+/* ---------- Small screens: menu collapses into a top bar ---------- */
 
 @media (max-width: 768px) {
-    :root { --sidebar-width: 72px; }
+    .app-shell { flex-direction: column; }
 
-    .sidebar-brand { justify-content: center; padding: 0; }
-    .brand-text, .nav-section-label, .sidebar-link span { display: none; }
-    .sidebar-link { justify-content: center; padding: .7rem 0; }
-    .sidebar-link i { width: auto; margin: 0; }
+    .app-sidebar {
+        width: 100%;
+        flex: none;
+        height: auto;
+        position: static;
+    }
 
-    .app-topbar { padding: 0 1rem; }
+    .sidebar-brand { height: 56px; justify-content: space-between; padding: 0 1rem; }
+
+    .nav-toggle {
+        display: block;
+        background: none;
+        border: 0;
+        color: #fff;
+        font-size: 1.5rem;
+        line-height: 1;
+        padding: .25rem;
+    }
+
+    .sidebar-nav { display: none; padding: .75rem; }
+    .sidebar-nav.open { display: block; }
+
+    .app-topbar { height: 52px; padding: 0 1rem; }
     .app-content { padding: 1rem; }
     .page-header { gap: 1rem; flex-wrap: wrap; }
+
+    /* Keep rows compact; wide tables scroll sideways inside their card. */
+    .table th, .table td { white-space: nowrap; }
+    .table td .d-flex { flex-wrap: nowrap !important; }
 }
 
 /* Subtle lift on stat cards */

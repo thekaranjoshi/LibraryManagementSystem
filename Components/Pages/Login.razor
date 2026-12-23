@@ -21,7 +21,13 @@
             </div>
         }
 
+        @if (Expired is not null)
+        {
+            <div class="alert alert-warning" role="alert">Your page had expired. Please sign in again.</div>
+        }
+
         <form method="post" action="/account/login" data-no-enhance>
+            <AntiforgeryToken />
             <input type="hidden" name="returnUrl" value="@ReturnUrl" />
 
             <div class="mb-3">
@@ -58,7 +64,7 @@
             Demo credentials: <code>librarian</code> / <code>library@123</code>
             @if (Configuration.GetValue<bool>("Demo:ResetOnStart"))
             {
-                <div class="mt-2">Public demo: data resets when the server restarts. Please do not enter real details.</div>
+                <div class="mt-2">Public demo: data is reset every night. Please do not enter real details.</div>
             }
         </div>
     </div>
@@ -70,6 +76,9 @@
 
     [SupplyParameterFromQuery]
     private string? Error { get; set; }
+
+    [SupplyParameterFromQuery]
+    private string? Expired { get; set; }
 
     [CascadingParameter]
     private Task<AuthenticationState>? AuthenticationStateTask { get; set; }

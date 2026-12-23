@@ -42,7 +42,13 @@ namespace LibraryManagementSystem.Data
                 return;
             }
 
-            using var scope = app.Services.CreateScope();
+            await PrepareAsync(app.Services, reset);
+        }
+
+        /// <summary>Migrates the database, first emptying it and adding sample data if asked.</summary>
+        public static async Task PrepareAsync(IServiceProvider services, bool reset)
+        {
+            using var scope = services.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<LibraryDbContext>();
 
             if (reset)
@@ -61,6 +67,9 @@ namespace LibraryManagementSystem.Data
             if (reset)
             {
                 await AddDemoActivityAsync(db);
+
+                // Pooled connections still hold details of the tables that were just dropped.
+                NpgsqlConnection.ClearAllPools();
             }
         }
 
@@ -73,7 +82,7 @@ namespace LibraryManagementSystem.Data
                 new Member { FullName = "Isha Pandya", Email = "isha@example.com", Phone = "9000000005", IsActive = true });
             await db.SaveChangesAsync();
 
-            var today = DateOnly.FromDateTime(DateTime.UtcNow);
+            var today = DateOnly.FromDateTime(DateTime.Today);
             var members = await db.Members.OrderBy(m => m.MemberId).ToListAsync();
             var books = await db.Books.OrderBy(b => b.BookId).ToListAsync();
             var plans = await db.MembershipTypes.OrderBy(t => t.MembershipTypeId).ToListAsync();

@@ -8,7 +8,7 @@ fines and reservations. Built with .NET 8, EF Core 8 (code-first) and PostgreSQL
 - Loan issue and return run in explicit database transactions, with row locking on the book
 - Late fines, borrowing limits and a first-come, first-served reservation queue
 - Soft delete on every business table
-- 48 xUnit tests on the business rules
+- 55 xUnit tests on the business rules and the demo schedule
 
 ## Screenshots
 
@@ -96,8 +96,13 @@ The repository includes a `Dockerfile` and a `render.yaml` for a free demo on
    `ConnectionStrings__DefaultConnection`.
 
 `Demo__ResetOnStart=true` (set in `render.yaml`) **deletes everything in the database** on
-each start and loads sample data again, so only point it at a database made for the demo.
-Free Render services sleep when idle, so the first visit can take about a minute.
+each start, and again every day at 21:30 UTC (03:00 in India), then loads sample data, so only
+point it at a database made for the demo. Change the time with `Demo__DailyResetUtc`.
+
+Free Render services sleep after 15 minutes without traffic, and waking one takes about a
+minute. An uptime monitor that requests `/healthz` every 10 minutes keeps the demo awake.
+That path does not touch the database. One service running all month fits within Render's
+750 free hours, but only one.
 
 ## Features
 
@@ -112,7 +117,7 @@ Free Render services sleep when idle, so the first visit can take about a minute
 | Membership types | `/membership-types` | Full CRUD, plan limits and pricing |
 | Memberships | `/memberships` | Full CRUD, one live plan per member, Free/Paid display, Active/History tabs, Renew only when no other plan is live, Upgrade only to a higher plan |
 | Upgrade | `/memberships/upgrade/{memberId}` | Higher-plan only; single option is auto-selected; old row is expired, new row starts today |
-| Loans | `/loans` | Active/History tabs, issue/return, plan-based auto due date, real available-copy counts in the dropdown, specific validation failures, automatic late-fine calculation |
+| Loans | `/loans` | Active/History tabs, issue/return, plan-based auto due date, real available-copy counts in the dropdown, specific validation failures, automatic late-fine calculation, return date limited to issue date through today |
 | Reservations | `/reservations` | Full CRUD, always starts as Pending, one pending per member/book, auto-expiry from settings, oldest-first Fulfil issues the loan and marks the reservation Fulfilled in one transaction |
 | Settings | `/settings` | Edit the single config row (fines, limits, reservation hold) without pgAdmin |
 | Demo API | `/api/categories` | Read-only JSON endpoint |
@@ -199,12 +204,13 @@ so a passing test means the app uses the tested decision, not a copy of it.
 | Rule | Test file | What it proves |
 |---|---|---|
 | BR-01, BR-02, BR-05, BR-06 | `LibraryManagementSystem.Tests/BorrowRulesTests.cs` | 3/5-book limits, free-copy arithmetic, exactly ₹100 allowed, duplicate open-loan detection |
-| BR-03 | `LibraryManagementSystem.Tests/LoanDatePolicyTests.cs` | 14/21-day periods including the exact last valid day, and membership-end cap |
+| BR-03 | `LibraryManagementSystem.Tests/LoanDatePolicyTests.cs` | 14/21-day periods including the exact last valid day, membership-end cap, and return date between issue date and today |
 | BR-04 | `LibraryManagementSystem.Tests/FineCalculatorTests.cs` | ₹5/day, ₹200 cap, manual override, unchanged-date behaviour and fine-paid validation |
 | BR-07 | `LibraryManagementSystem.Tests/ReservationQueuePolicyTests.cs` | `ReservedAt` FCFS ordering with `ReservationId` tie-break |
 | Unix seconds convention | `LibraryManagementSystem.Tests/UnixTimeConverterTests.cs` | Known timestamps, UTC round-trip and `Unspecified`-as-UTC handling |
+| Demo reset | `LibraryManagementSystem.Tests/DailyDemoResetTests.cs` | The daily reset waits for the next occurrence of its time |
 
-Current result: **48 tests, 0 failures**.
+Current result: **55 tests, 0 failures**.
 
 BR-08 (transactions/row locks) and BR-09 (soft-delete guards) are deliberately
 not claimed as unit tests: they need a real PostgreSQL integration test or a
@@ -222,7 +228,7 @@ dotnet ef migrations remove
 dotnet ef database update
 dotnet ef dbcontext script   # verify the generated SQL model
 
-dotnet test                  # run all 48 xUnit tests (stop the app first)
+dotnet test                  # run all 55 xUnit tests (stop the app first)
 dotnet test -c EfCheck       # works even while the Blazor app is running
 dotnet test -c EfCheck --list-tests
 dotnet test --logger "console;verbosity=detailed"
@@ -238,4 +244,3 @@ dotnet test --logger "console;verbosity=detailed"
 - UI is intentionally simple; no high-level design framework is used.
 - Name uniqueness (category/author/membership type) and "one active membership" are enforced in services, not by case-insensitive/partial unique DB indexes. A future migration can harden this.
 - The interactive circuit caches the authenticated principal at prerender; signing out in another tab only takes effect after a page reload.
-- Antiforgery tokens are not attached to the plain login/logout form POSTs (local demo only).

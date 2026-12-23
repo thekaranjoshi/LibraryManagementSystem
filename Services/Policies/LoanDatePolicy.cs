@@ -12,6 +12,13 @@ namespace LibraryManagementSystem.Services.Policies
             dueDate >= issueDate;
 
         /// <summary>
+        /// A return is recorded after it happens: not before the issue date
+        /// and not later than today.
+        /// </summary>
+        public static bool IsValidReturnDate(DateOnly issueDate, DateOnly returnDate, DateOnly today) =>
+            returnDate >= issueDate && returnDate <= today;
+
+        /// <summary>
         /// BR-03: Regular allows 14 days, Premium allows 21 days.
         /// The exact last day is valid; one day more is rejected.
         /// </summary>

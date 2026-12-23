@@ -3,9 +3,13 @@
         <span class="brand-icon"><i class="bi bi-book-half"></i></span>
         <span class="brand-text">Library<span>MS</span></span>
     </a>
+    <button type="button" class="nav-toggle" aria-label="Menu" aria-expanded="@(menuOpen ? "true" : "false")"
+            @onclick="() => menuOpen = !menuOpen">
+        <i class="bi @(menuOpen ? "bi-x-lg" : "bi-list")"></i>
+    </button>
 </div>
 
-<nav class="sidebar-nav">
+<nav class="sidebar-nav @(menuOpen ? "open" : "")" @onclick="() => menuOpen = false">
     <div class="nav-section-label">MAIN MENU</div>
 
     <NavLink class="sidebar-link" href="/" Match="NavLinkMatch.All">
@@ -52,3 +56,8 @@
         <i class="bi bi-sliders2"></i><span>Settings</span>
     </NavLink>
 </nav>
+
+@code {
+    // Only used on narrow screens, where the menu is collapsed.
+    private bool menuOpen;
+}

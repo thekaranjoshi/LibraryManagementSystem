@@ -210,7 +210,8 @@ namespace LibraryManagementSystem.Services
                     return false;
                 }
 
-                if (input.ReturnDate is not null && input.ReturnDate < loan.IssueDate)
+                if (input.ReturnDate is { } returned && !LoanDatePolicy.IsValidReturnDate(
+                        loan.IssueDate, returned, DateOnly.FromDateTime(DateTime.Today)))
                 {
                     await tx.RollbackAsync();
                     return false;

@@ -25,8 +25,9 @@
             <input type="search"
                    class="form-control"
                    placeholder="@Placeholder"
-                   value="@SearchText"
-                   @oninput="OnSearchInput" />
+                   @bind:get="SearchText"
+                   @bind:set="OnSearchInput"
+                   @bind:event="oninput" />
             @if (SearchText.Length > 0)
             {
                 <button type="button" class="btn btn-outline-secondary"
@@ -120,8 +121,9 @@
     private int FirstPage => Math.Max(1, Math.Min(PageNumber - 2, TotalPages - 4));
     private int LastPage => Math.Min(TotalPages, FirstPage + 4);
 
-    private Task OnSearchInput(ChangeEventArgs args) =>
-        SearchTextChanged.InvokeAsync(args.Value?.ToString() ?? "");
+    // Bound with @bind so that typing ahead of the server does not lose characters.
+    private Task OnSearchInput(string? value) =>
+        SearchTextChanged.InvokeAsync(value ?? "");
 
     private Task ClearSearch() => SearchTextChanged.InvokeAsync("");
 
