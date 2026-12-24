@@ -5,6 +5,9 @@
 A Blazor Server app for a librarian to manage books, members, memberships, loans,
 fines and reservations. Built with .NET 8, EF Core 8 (code-first) and PostgreSQL.
 
+**[Live demo](https://library-management-demo-yzsj.onrender.com/)** · sign in with `librarian` / `library@123`.
+The data is sample data and resets every night.
+
 - Loan issue and return run in explicit database transactions, with row locking on the book
 - Late fines, borrowing limits and a first-come, first-served reservation queue
 - Soft delete on every business table
