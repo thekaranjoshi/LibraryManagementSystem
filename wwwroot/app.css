@@ -31,13 +31,30 @@ a { text-decoration: none; }
 .input-group > :first-child { border-top-left-radius: .6rem; border-bottom-left-radius: .6rem; }
 .input-group > :last-child  { border-top-right-radius: .6rem; border-bottom-right-radius: .6rem; }
 
+/* Same light outline as the fields beside it, instead of the darker outline-button one. */
 .eye-toggle {
+    --bs-btn-color: #94a3b8;
+    --bs-btn-border-color: var(--bs-border-color);
+    --bs-btn-hover-color: var(--brand-color);
+    --bs-btn-hover-bg: #f8fafc;
+    --bs-btn-hover-border-color: var(--bs-border-color);
+    --bs-btn-active-color: var(--brand-color);
+    --bs-btn-active-bg: #f8fafc;
+    --bs-btn-active-border-color: var(--bs-border-color);
     background: #f8fafc;
-    color: #94a3b8;
     border-left: 0;
     border-top-left-radius: 0;
     border-bottom-left-radius: 0;
 }
+
+.input-group .form-control:has(+ .eye-toggle) { border-right: 0; }
+
+/* Focus highlights the whole field, icon and button included. */
+.input-group:focus-within { box-shadow: 0 0 0 0.2rem rgba(79, 70, 229, .15); }
+.input-group .form-control:focus { box-shadow: none; }
+.input-group:focus-within > .input-group-text,
+.input-group:focus-within > .form-control,
+.input-group:focus-within > .eye-toggle { border-color: var(--brand-color); }
 
 .form-control:focus, .form-select:focus {
     border-color: var(--brand-color);
