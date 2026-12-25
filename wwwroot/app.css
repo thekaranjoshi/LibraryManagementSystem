@@ -47,6 +47,7 @@ a { text-decoration: none; }
     border-bottom-left-radius: 0;
 }
 
+/* No divider between the password field and its show/hide button. */
 .input-group .form-control:has(+ .eye-toggle) { border-right: 0; }
 
 /* Focus highlights the whole field, icon and button included. */
